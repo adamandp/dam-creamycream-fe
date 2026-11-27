@@ -6,7 +6,7 @@ import ShopSearchbar from "@/components/shop/shop-search-bar";
 import { SelectSorting } from "@/components/shop/shop-sorting";
 import { categoriesApi } from "@/services/categories-api";
 import { productsApi } from "@/services/products-api";
-import { CatalogDto } from "@/types/products-interface";
+import { catalogFilters } from "@/utils/catalog-filters";
 import { getQueryClient } from "@/utils/get-query-client";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 
@@ -23,15 +23,7 @@ export default async function Shop({
     queryFn: categoriesApi.getCategories,
   });
 
-  const filters = {
-    q: params.q || undefined,
-    sort: (params.sort as CatalogDto["sort"]) || undefined,
-    min: params.min ? Number(params.min) : undefined,
-    max: params.max ? Number(params.max) : undefined,
-    cat: params.cat ? params.cat.split(",") : undefined,
-    page: params.page ? Number(params.page) : undefined,
-    limit: params.limit ? Number(params.limit) : undefined,
-  };
+  const filters = catalogFilters(key => typeof params[key] === "string" ? params[key] : undefined);
 
   await queryClient.prefetchQuery({
     queryKey: ["catalog", filters],

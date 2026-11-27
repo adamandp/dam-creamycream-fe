@@ -8,22 +8,26 @@ import axiosInstance from "@/utils/axios-instance";
 
 export const cartApi = {
   getCart: async (): Promise<CartItemRes[]> => {
-    return await axiosInstance
-      .get<WebRes<CartItemRes[]>>("/carts/user")
-      .then((res) => res.data.data ?? []);
+    const rows: CartItemRes[] = [];
+    for(let page=1;page<=100;page++){
+      const {data}=await axiosInstance.get<WebRes<CartItemRes[]>>("/carts/user",{params:{page,limit:100}});
+      rows.push(...(data.data??[]));
+      if(!data.paging||page>=data.paging.totalPages)break;
+    }
+    return rows;
   },
 
-  addToCart: async (request: AddToCartDto): Promise<AddToCartDto | null> => {
+  addToCart: async (request: AddToCartDto): Promise<WebRes> => {
     return await axiosInstance
-      .post<WebRes<AddToCartDto>>("/carts/user/add", request)
-      .then((res) => res.data.data ?? null);
+      .post<WebRes>("/carts/user/add", request)
+      .then((res) => res.data);
   },
 
   removeFromCart: async (
     request: RemoveFromCartDto,
-  ): Promise<RemoveFromCartDto | null> => {
+  ): Promise<WebRes> => {
     return await axiosInstance
-      .post<WebRes<RemoveFromCartDto>>("/carts/user/remove", request)
-      .then((res) => res.data.data ?? null);
+      .post<WebRes>("/carts/user/remove", request)
+      .then((res) => res.data);
   },
 };

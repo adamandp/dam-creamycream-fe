@@ -25,6 +25,7 @@ export default function ShopSearchbar() {
         params.delete("q");
       }
 
+      params.set("page", "1");
       router.replace(`${pathname}?${params.toString()}`, { scroll: false });
 
       isTyping.current = false;

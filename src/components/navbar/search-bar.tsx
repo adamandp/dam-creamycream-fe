@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import SearchInput from "../search-input";
 
@@ -12,12 +12,10 @@ export function SearchBar({ setActiveSearchBar }: SearchBarProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [value, setValue] = useState(searchParams.get("q") || "");
-  const [shake, setShake] = useState(false);
-
-  useEffect(() => {
-    setValue(searchParams.get("q") || "");
-  }, [searchParams]);
+  const query = searchParams.get("q") || "";
+  const [draft, setDraft] = useState({ query, value: query });
+  const value = draft.query === query ? draft.value : query;
+  const shake = false;
 
   const handleSearch = (query: string) => {
     const params = new URLSearchParams();
@@ -52,7 +50,7 @@ export function SearchBar({ setActiveSearchBar }: SearchBarProps) {
         autoFocus: true,
         type: "text",
         value,
-        onChange: (e) => setValue(e.target.value),
+        onChange: (e) => setDraft({ query, value: e.target.value }),
         onBlur: () => {
           setTimeout(() => setActiveSearchBar?.(false), 100);
         },

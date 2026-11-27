@@ -1,4 +1,3 @@
-export default function ProductsDescriptionSkeleton() {
   const Box = ({ className }: { className: string }) => (
     <div className={`bg-gray-200 dark:bg-zinc-800 rounded ${className}`} />
   );
@@ -7,6 +6,7 @@ export default function ProductsDescriptionSkeleton() {
     <div className={`bg-gray-300 dark:bg-zinc-700 rounded-md ${className}`} />
   );
 
+export default function ProductsDescriptionSkeleton() {
   return (
     <div className="flex flex-col gap-c-8 md:flex-row md:gap-c-10 animate-pulse">
       <div className="w-c-122 bg-gray-200 dark:bg-zinc-800 rounded-c-5 p-c-6 grid place-items-center">

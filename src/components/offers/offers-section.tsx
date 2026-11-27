@@ -1,5 +1,6 @@
 "use client";
 
+import CatalogState from "@/components/catalog-state";
 import { useQuery } from "@tanstack/react-query";
 import Carousel from "../carousel/carousel";
 import CardProduct from "../product-card";
@@ -7,7 +8,7 @@ import CardProductSkeleton from "../product-card-skeleton";
 import { getRecomendations } from "@/services/recomendations-api";
 
 export default function OffersSection() {
-  const { data: specialOffer, isLoading } = useQuery({
+  const { data: specialOffer, isLoading, isError, refetch } = useQuery({
     queryKey: ["offers-recomendations"],
     queryFn: getRecomendations.offers,
   });
@@ -23,7 +24,11 @@ export default function OffersSection() {
         </h2>
       </section>
       <section className="grid place-items-center">
-        {isLoading ? (
+        {isError ? (
+          <CatalogState message="Unable to load this section." retry={() => void refetch()} />
+        ) : !isLoading && !specialOffer?.length ? (
+          <CatalogState message="Nothing to display yet." />
+        ) : isLoading ? (
           <Carousel
             options={{ loop: true }}
             size={280}

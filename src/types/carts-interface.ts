@@ -11,11 +11,12 @@ interface RemoveFromCartDto {
 interface CartItemRes {
   id: string;
   name: string;
-  imageUrl: string;
+  imageUrl: string | null;
   category: string;
   price: number;
-  discountPrice?: number | null;
+  discountPrice: number | null;
   qty: number;
+  discountId?: string | null;
 }
 
 export type { AddToCartDto, RemoveFromCartDto, CartItemRes };

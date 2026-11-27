@@ -8,11 +8,13 @@ import CartCard from "./cart-card";
 import CartCardSkeleton from "./cart-card-skeleton";
 
 export default function CartItemArea() {
-  const { data: carts, isPending } = useQuery<CartItemRes[]>({
+  const { data: carts, isPending, isError, refetch } = useQuery<CartItemRes[]>({
     queryKey: ["carts"],
     queryFn: cartApi.getCart,
   });
 
+  if(isError)return <p role="alert">Unable to load cart. <button onClick={()=>void refetch()} className="underline">Retry</button></p>;
+  if(!isPending&&!carts?.length)return <p className="p-5">Your cart is empty.</p>;
   return (
     <ScrollArea className="max-h-screen h-full">
       {isPending

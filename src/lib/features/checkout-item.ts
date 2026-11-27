@@ -3,7 +3,8 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 interface CheckoutItem {
   id: string;
   qty: number;
-  imageUrl: string;
+  discountId?: string | null;
+  imageUrl: string | null;
   name: string;
   price: number;
   discountPrice?: number | null;
@@ -21,6 +22,8 @@ const checkoutSlice = createSlice({
   name: "checkout",
   initialState,
   reducers: {
+    clear: state => {state.items=[];},
+    replace: (state, action: PayloadAction<CheckoutItem[]>) => {state.items=action.payload;},
     toggleItem: (state, action: PayloadAction<CheckoutItem>) => {
       const index = state.items.findIndex((i) => i.id === action.payload.id);
 

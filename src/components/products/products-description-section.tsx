@@ -1,6 +1,11 @@
 "use client";
 
+import {useAuth} from "@/providers/auth-provider";
+import {useRouter} from "next/navigation";
+import { customerFeaturesEnabled } from "@/utils/api-config";
+import CatalogState from "@/components/catalog-state";
 import Link from "next/link";
+import { catalogImage } from "@/utils/catalog-image";
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "../ui/button";
@@ -14,13 +19,16 @@ import ProductsDescriptionSkeleton from "./products-description-skeleton";
 
 export default function ProductDescriptionSection({ slug }: { slug: string }) {
   const [qty, setQty] = useState<number>(1);
-  const { mutate, isPending } = useAddToCart();
+  const {user,loading}=useAuth();const router=useRouter();
+  const { mutate, isPending, isError:cartError } = useAddToCart();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["product", slug],
     queryFn: () => productApi.getProduct(slug),
   });
 
+  if (isError) return <CatalogState message="Unable to load product." retry={() => void refetch()} />;
+  if (!isLoading && !data) return <CatalogState message="Product not found." />;
   if (isLoading || !data) {
     return <ProductsDescriptionSkeleton />;
   }
@@ -28,6 +36,8 @@ export default function ProductDescriptionSection({ slug }: { slug: string }) {
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (!customerFeaturesEnabled||loading) return;
+    if (!user||user.mustChangePassword){router.push(user?"/account":"/login");return;}
 
     const productImg = e.currentTarget
       .closest(".product-image")
@@ -60,7 +70,7 @@ export default function ProductDescriptionSection({ slug }: { slug: string }) {
     >
       <div className="w-full md:w-1/2 bg-[#F7F2F7] dark:bg-[#2A202A] rounded-c-5 p-c-6 grid place-items-center">
         <Image
-          src={data?.imageUrl || ""}
+          src={catalogImage(data.imageUrl)}
           alt="Product"
           width={1000}
           height={1000}
@@ -96,7 +106,8 @@ export default function ProductDescriptionSection({ slug }: { slug: string }) {
           </span>
         </div>
         <p className="text-c-5 text-muted-foreground">{data?.description}</p>
-        <div className="flex items-center gap-c-4 ">
+        {cartError && <p className="text-red-500">Could not add item to cart.</p>}
+        {customerFeaturesEnabled && (<div className="flex items-center gap-c-4 ">
           <div className="flex items-center gap-c-3">
             {/* 2. PERBAIKAN DI SINI: Tambah e.preventDefault() & stopPropagation() */}
             <Button
@@ -127,7 +138,7 @@ export default function ProductDescriptionSection({ slug }: { slug: string }) {
           <Button onClick={handleAddToCart} disabled={isPending}>
             Add to cart <ArrowRight className="size-c-6" />
           </Button>
-        </div>
+        </div>)}
       </div>
     </Link>
   );

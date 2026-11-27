@@ -1,17 +1,12 @@
-import { http, HttpResponse, delay } from "msw"; //
-import { WebResponse } from "@/types/common-interface";
-import { CategoriesRes } from "@/types/categories-interface";
+import { http, delay } from "msw";
+import { apiPath } from "../config";
 import { mocksCategories } from "../data/categories/categories";
+import { invalid, paged, pagination } from "./shared";
 
 export const categoriesHandlers = [
-  http.get<never, never, WebResponse<CategoriesRes[]>>(
-    "/categories",
-    async () => {
-      await delay(500);
-
-      return HttpResponse.json<WebResponse<CategoriesRes[]>>({
-        data: mocksCategories,
-      });
-    },
-  ),
+  http.get(apiPath("/categories"), async ({ request }) => {
+    await delay(500);
+    const paging = pagination(request);
+    return paging ? paged(mocksCategories, paging.page, paging.limit, "category") : invalid();
+  }),
 ];

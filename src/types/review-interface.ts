@@ -1,18 +1,13 @@
-import { UUID } from "crypto";
-
-interface ReviewDto {
-  productId: UUID;
-  rate: number;
-  review: string;
+export interface ReviewDto {
+  productId: string;
+  rating: number;
+  comment?: string | null;
 }
-
-interface ReviewRes {
-  id: UUID;
+export interface ReviewRes {
+  id: string;
   rate: number;
-  comment: string;
+  comment: string | null;
   name: string;
-  imageUrl: string;
+  imageUrl: string | null;
   createdAt: string;
 }
-
-export type { ReviewDto, ReviewRes };

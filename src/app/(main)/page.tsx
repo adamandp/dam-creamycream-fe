@@ -5,22 +5,23 @@ import Banner from "@/components/home/banner";
 import Relive from "@/components/home/relive";
 import Categories from "@/components/home/categories";
 import Special from "@/components/home/special";
+import { customerFeaturesEnabled } from "@/utils/api-config";
 import Signup from "@/components/sign-up-section";
 import FollowUs from "@/components/home/follow-us";
 import { getRecomendations } from "@/services/recomendations-api";
 
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
   const queryClient = getQueryClient();
 
-  await queryClient.prefetchQuery({
-    queryKey: ["classic-recomendations"],
+  await Promise.all([queryClient.prefetchQuery({
+    queryKey: ["classic-recommendations"],
     queryFn: getRecomendations.classic,
-  });
-
-  await queryClient.prefetchQuery({
+  }), queryClient.prefetchQuery({
     queryKey: ["categories-recomendations"],
     queryFn: getRecomendations.categories,
-  });
+  })]);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
@@ -30,7 +31,7 @@ export default async function Home() {
         <Classic />
         <Categories />
         <Special />
-        <Signup />
+        {customerFeaturesEnabled && <Signup />}
         <FollowUs />
       </main>
     </HydrationBoundary>

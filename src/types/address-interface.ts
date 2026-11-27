@@ -1,11 +1,16 @@
 export interface AddressRes {
   id: string;
-  recipient: string;
+  userId: string;
+  recipientName: string;
+  recipientPhoneNumber: string;
+  destinationId?: number | null;
   province: string;
   city: string;
   subdistrict: string;
   village: string;
-  postalCode: number;
+  postalCode: string;
   address: string;
   isPrimary: boolean;
+  createdAt: string;
+  updatedAt: string;
 }

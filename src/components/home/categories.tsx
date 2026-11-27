@@ -1,7 +1,9 @@
 "use client";
 
+import CatalogState from "@/components/catalog-state";
 import { useQuery } from "@tanstack/react-query";
 import Carousel from "../carousel/carousel";
+import { catalogImage } from "@/utils/catalog-image";
 import Image from "next/image";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
@@ -30,7 +32,7 @@ function CategoryCardSkeleton() {
 export default function Categories() {
   const router = useRouter();
 
-  const { data: categories, isLoading } = useQuery<
+  const { data: categories, isLoading, isError, refetch } = useQuery<
     CategoriesRecomendationRes[]
   >({
     queryKey: ["categories-recomendations"],
@@ -49,7 +51,11 @@ export default function Categories() {
         </h2>
       </section>
       <section className="grid place-items-center">
-        {isLoading ? (
+        {isError ? (
+          <CatalogState message="Unable to load this section." retry={() => void refetch()} />
+        ) : !isLoading && !categories?.length ? (
+          <CatalogState message="Nothing to display yet." />
+        ) : isLoading ? (
           <Carousel
             options={{ loop: true }}
             size={280}
@@ -79,7 +85,7 @@ export default function Categories() {
                 >
                   <div className="relative w-full h-full p-c-10 bg-card dark:bg-[#1F1A24]">
                     <Image
-                      src={item.imageUrl}
+                      src={catalogImage(item.imageUrl)}
                       width={1000}
                       height={1000}
                       alt={item.category}

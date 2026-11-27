@@ -30,11 +30,12 @@ import { checkoutSlice } from "@/lib/features/checkout-item";
 type CartCardProps = {
   id: string;
   name: string;
-  imageUrl: string;
+  imageUrl: string | null;
   category: string;
   price: number;
   discountPrice?: number | null;
   qty: number;
+  discountId?: string | null;
   className?: string;
 };
 
@@ -45,6 +46,7 @@ export default function CartCard({
   category,
   price,
   discountPrice,
+  discountId,
   qty,
   className,
 }: CartCardProps) {
@@ -159,6 +161,7 @@ export default function CartCard({
                   imageUrl,
                   price,
                   discountPrice,
+                  discountId,
                   qty,
                 }),
               );
@@ -167,13 +170,15 @@ export default function CartCard({
         </div>
 
         <div className="bg-[#F132F2] dark:bg-[#2A202A] p-c-5 rounded-c-5 w-c-35 min-h-full sm:h-c-30 grid place-items-center">
-          <Image
-            src={imageUrl}
-            width={1000}
-            height={1000}
-            className="object-contain h-full sm:h-c-20"
-            alt={name}
-          />
+          {imageUrl && (
+            <Image
+              src={imageUrl}
+              width={1000}
+              height={1000}
+              className="object-contain h-full sm:h-c-20"
+              alt={name}
+            />
+          )}
         </div>
       </section>
       <section className="flex items-center gap-c-4 w-full overflow-hidden">

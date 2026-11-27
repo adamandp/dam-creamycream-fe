@@ -1,7 +1,11 @@
 "use client";
 
+import {useAuth} from "@/providers/auth-provider";
+import { customerFeaturesEnabled } from "@/utils/api-config";
+import CatalogState from "@/components/catalog-state";
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { catalogImage } from "@/utils/catalog-image";
 import Image from "next/image";
 import { ScrollArea } from "../ui/scroll-area";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,11 +14,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Star, UserCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { productApi } from "@/services/product-api";
-import { UUID } from "crypto";
+import { ReviewDto, ReviewRes } from "@/types/review-interface";
 import { reviewsApi } from "@/services/reviews-api";
-import { AddToCartDto } from "@/types/carts-interface";
 
 export default function TabsProduct({ slug }: { slug: string }) {
+  const {user}=useAuth();
   const [rate, setRate] = useState<number>(0);
   const [comment, setComment] = useState<string>("");
   const [hover, setHover] = useState(0);
@@ -22,22 +26,18 @@ export default function TabsProduct({ slug }: { slug: string }) {
   const queryClient = useQueryClient();
   const reviewQueryKey = ["product-review", slug];
 
-  const { data: productInformation, isLoading: infoLoading } = useQuery({
+  const { data: productInformation, isLoading: infoLoading, isError: infoError, refetch: refetchInfo } = useQuery({
     queryKey: ["product-information", slug],
     queryFn: () => productApi.getProductInformation(slug),
   });
 
-  const { data: productReview, isLoading: reviewLoading } = useQuery({
+  const { data: productReview, isLoading: reviewLoading, isError: reviewError, refetch: refetchReviews } = useQuery({
     queryKey: ["product-review", slug],
     queryFn: () => reviewsApi.getProductReview(slug),
   });
 
   const mutation = useMutation({
-    mutationFn: (newReview: {
-      productId: UUID;
-      rate: number;
-      review: string;
-    }) => reviewsApi.addReview(newReview),
+    mutationFn: (newReview: ReviewDto) => reviewsApi.addReview(newReview),
 
     // Optimistic Update
     onMutate: async (newReview) => {
@@ -45,12 +45,12 @@ export default function TabsProduct({ slug }: { slug: string }) {
       const previousReviews = queryClient.getQueryData(reviewQueryKey);
 
       // We manually add a temporary review to the UI
-      queryClient.setQueryData(reviewQueryKey, (old: AddToCartDto[]) => [
+      queryClient.setQueryData(reviewQueryKey, (old: ReviewRes[] | undefined) => [
         {
           id: "temp-id",
           name: "You",
-          rate: newReview.rate,
-          review: newReview.review,
+          rate: newReview.rating,
+          comment: newReview.comment ?? null,
           imageUrl: "",
           createdAt: new Date().toISOString(),
         },
@@ -71,12 +71,12 @@ export default function TabsProduct({ slug }: { slug: string }) {
   });
 
   const handleSubmitReview = () => {
-    if (rate === 0 || !comment.trim()) return;
+    if (!customerFeaturesEnabled || !user || user.mustChangePassword || rate === 0 || !comment.trim()) return;
 
     mutation.mutate({
-      productId: slug as string as UUID,
-      rate: rate,
-      review: comment,
+      productId: slug,
+      rating: rate,
+      comment,
     });
   };
 
@@ -98,7 +98,7 @@ export default function TabsProduct({ slug }: { slug: string }) {
       </TabsList>
 
       <TabsContent value="additionalInformation" className="mt-c-6">
-        {infoLoading ? (
+        {infoError ? <CatalogState message="Unable to load product information." retry={() => void refetchInfo()} /> : infoLoading ? (
           <div className="animate-pulse space-y-c-2">
             <div className="h-c-4 bg-muted rounded w-3/4"></div>
             <div className="h-c-4 bg-muted rounded w-1/2"></div>
@@ -117,7 +117,7 @@ export default function TabsProduct({ slug }: { slug: string }) {
       </TabsContent>
 
       <TabsContent value="reviews" className="mt-c-6 space-y-c-8">
-        <div className="p-c-6 rounded-c-5 border border-white/10 bg-white/5 backdrop-blur-sm">
+        {customerFeaturesEnabled && user && !user.mustChangePassword && (<div className="p-c-6 rounded-c-5 border border-white/10 bg-white/5 backdrop-blur-sm">
           <h3 className="text-c-6 font-semibold mb-c-4 text-white">
             Leave a Review
           </h3>
@@ -169,14 +169,15 @@ export default function TabsProduct({ slug }: { slug: string }) {
               Post Review
             </Button>
           </div>
-        </div>
+        </div>)}
 
         <ScrollArea className="pr-c-4 h-c-120">
           <div className="space-y-c-4">
+            {reviewError && <CatalogState message="Unable to load reviews." retry={() => void refetchReviews()} />}
             {reviewLoading && (
               <p className="text-center py-c-10">Loading reviews...</p>
             )}
-            {!reviewLoading && productReview?.length === 0 && (
+            {!reviewError && !reviewLoading && productReview?.length === 0 && (
               <div className="text-center py-c-10 border border-dashed border-white/10 rounded-c-5">
                 <p className="text-muted-foreground">
                   Be the first to review this product!
@@ -194,7 +195,7 @@ export default function TabsProduct({ slug }: { slug: string }) {
                   <Image
                     width={48}
                     height={48}
-                    src={item.imageUrl}
+                    src={catalogImage(item.imageUrl)}
                     alt={item.name}
                     className="w-c-12 h-c-12 rounded-full object-cover border-2 border-primary/20 shrink-0"
                   />

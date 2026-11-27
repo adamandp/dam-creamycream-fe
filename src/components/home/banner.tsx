@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Button } from "../ui/button";
+import Link from "next/link";
 import Image from "next/image";
 
 export default function Banner() {
@@ -22,8 +23,8 @@ export default function Banner() {
             Relish the timeless taste of handcrafted ice cream, made with
             passion and the finest ingredients.
           </h3>
-          <Button variant={"secondary"} className="text-white">
-            Browse Our Classic Flavors <ArrowRight className="size-c-5" />
+          <Button asChild variant={"secondary"} className="text-white">
+            <Link href="/shop">Browse Our Classic Flavors <ArrowRight className="size-c-5" /></Link>
           </Button>
         </div>
         <div className="grid place-items-center">

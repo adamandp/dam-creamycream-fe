@@ -5,7 +5,7 @@ import axiosInstance from "@/utils/axios-instance";
 export const addressApi = {
   getAddresses: async (): Promise<AddressRes[]> => {
     return await axiosInstance
-      .get<WebRes<AddressRes[]>>("/address/user")
+      .get<WebRes<AddressRes[]>>("/addresses/user")
       .then((res) => res.data.data ?? []);
   },
 };

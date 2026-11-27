@@ -14,7 +14,8 @@ import { useAppDispatch, useAppSelector } from "@/lib/hooks";
 import { RootState } from "@/lib/store";
 import { shipmentSlice } from "@/lib/features/shipment-slice";
 import { shipmentApi } from "@/services/shipment-api";
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
+import { isMocking } from "@/utils/api-config";
 
 export default function ShipmentSection() {
   const [openShipment, setopenShipment] = useState<boolean>(false);
@@ -27,7 +28,10 @@ export default function ShipmentSection() {
 
   const { data: shipmentMethods } = useQuery({
     queryKey: ["shipment-methods"],
-    queryFn: () => shipmentApi.getShipmentMethods(),
+    // Real quote inputs (location IDs and weight) are not wired yet.
+    queryFn: isMocking
+      ? () => shipmentApi.getShipmentMethods({ origin: 1, destination: 2, weight: 1000 })
+      : skipToken,
   });
 
   return (

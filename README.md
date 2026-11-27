@@ -70,7 +70,7 @@
 ### Prerequisites
 
 - Node.js (Latest LTS)
-- pnpm
+- npm
 
 ---
 
@@ -84,10 +84,10 @@ git clone https://github.com/adamandp/dam-creamy-cream.git
 cd dam-creamy-cream
 
 # Install dependencies
-pnpm install
+npm ci
 
 # Run development server
-pnpm dev
+npm run dev
 ```
 
 App will run on:
@@ -102,7 +102,7 @@ http://localhost:3000
 
 ```bash
 # Build image
-docker build -t dam-creamy-cream .
+docker build --build-arg NEXT_PUBLIC_API_URL=https://api.example.com -t dam-creamy-cream .
 
 # Run container
 docker run -p 3000:3000 dam-creamy-cream
@@ -193,8 +193,8 @@ refactor: improve checkout state handling
 Before pushing:
 
 ```bash
-pnpm lint
-pnpm build
+npm run lint
+npm run build
 ```
 
 ## 👤 Author
@@ -202,3 +202,72 @@ pnpm build
 Developed by **Adam Andana Putra**
 
 ---
+
+
+## API mocking (MSW)
+
+Set `API_MOCKING=enabled` and `NEXT_PUBLIC_API_URL=http://localhost:3001`
+in `.env.development` to run the storefront against MSW without a backend.
+Use `API_MOCKING=disabled` and the actual API URL for real requests.
+Restart the dev server (or rebuild a production artifact) after changing these
+variables. The existing production environment configuration is not changed.
+
+The browser worker starts before client queries run. Next.js instrumentation
+starts the Node interceptor for server-side requests. Unhandled requests to the
+configured API origin fail in mock mode; unrelated asset requests are bypassed.
+
+Mock data is in memory, with a separate store in each runtime. Cart and review
+mutations persist within the current runtime until reload or restart. A mock-only
+customer token is supplied by the mock-mode Axios client; no actual account is
+created and no real authentication credentials are used in mock mode.
+
+The mock shipment quote uses fixture-only location IDs and weight. Real quote
+requests are disabled in the checkout until actual origin, destination, and
+weight are supplied. Real Accounts Service integration and token refresh are
+outside this change.
+
+### Public catalog deployment
+
+Set `NEXT_PUBLIC_CUSTOMER_FEATURES=disabled`, `API_MOCKING=disabled`, and `NEXT_PUBLIC_API_URL` to the deployed remastered API origin before building. Configure that API’s `FRONTEND_ORIGINS` with the frontend origin. Customer-only routes and actions are disabled in this mode; authentication integration must be completed before enabling them again.
+
+### Release verification
+
+Use Node.js 24 LTS and npm. The production build requires an explicit HTTPS API URL (loopback HTTP is allowed only for local testing). Production rejects MSW and customer features. Do not put credentials or private keys in any NEXT_PUBLIC variable.
+
+- `npm ci`
+- `npm run lint`
+- `npm run typecheck`
+- `npm audit --omit=dev`
+- `npm run test:smoke` — builds the production storefront against an isolated HTTP fixture, starts the standalone output, and checks public content, missing products, disabled routes, and headers. No production credentials required.
+- Configure the real remastered backend and database, then run the build with the real API URL. Verify a known product, search results, review reads and browser CORS against that backend before release.
+
+For Vercel, use the Next.js framework preset, npm install command `npm ci`, and set `NEXT_PUBLIC_API_URL`, `API_MOCKING=disabled`, and `NEXT_PUBLIC_CUSTOMER_FEATURES=disabled` in the deployment environment. The NestJS backend requires a continuously running Node process and is not configured for Vercel serverless. No SEO configuration is included in this adjustment.
+
+## Real commerce integration
+
+The storefront can run in either catalog-only or customer mode. In customer mode the
+browser obtains customer JWTs through the same-origin `/api/store-auth` proxy,
+which isolates the HttpOnly refresh cookie from the Accounts Dashboard session.
+Commerce requests go to the remastered Nest API with a Bearer access JWT.
+Payment Service and RajaOngkir are called only by the commerce backend.
+
+Required configuration:
+- `NEXT_PUBLIC_API_URL`: absolute URL of the **remastered** commerce backend.
+- `ACCOUNTS_API_URL`: server-side Accounts Service URL.
+- `NEXT_PUBLIC_CUSTOMER_FEATURES=enabled`
+- `API_MOCKING=disabled`
+
+Configure the storefront origin in the commerce backend CORS allowlist.
+For Docker, pass both API URLs as build args and the Accounts URL at runtime.
+An old production commerce API is not compatible with this branch.
+Set shipping origin, valid destination IDs, and product weights on the backend.
+Card payments are not shown until a separate PCI-safe card tokenization UI exists.
+OAuth requires a storefront-compatible Accounts OAuth redirect/cookie configuration.
+
+Checkout uses server pricing and a stable UUID Idempotency-Key per retry.
+Orders are created unpaid; only provider-confirmed status is shown as paid.
+Payment details are fetched from the backend again on refresh. No real payment
+is created by the build or smoke tests.
+
+Run `npm run lint -- --quiet`, `npm run typecheck`, `npm run test:smoke`,
+before deployment.

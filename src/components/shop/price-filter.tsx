@@ -30,6 +30,7 @@ export default function PriceFilter() {
       if (max < 100000) params.set("max", max.toString());
       else params.delete("max");
 
+      params.set("page", "1");
       router.replace(`${pathname}?${params.toString()}`, { scroll: false });
       isInteracting.current = false;
     }, 500);

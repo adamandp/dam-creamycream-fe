@@ -2,7 +2,6 @@
 
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { Button } from "../ui/button";
-import { Input } from "../ui/input";
 import Link from "next/link";
 import { useAppSelector } from "@/lib/hooks";
 import { RootState } from "@/lib/store";
@@ -29,13 +28,6 @@ export default function CheckoutCard() {
   return (
     <div className="rounded-c-5 flex flex-col h-fit bg-card border-t-2 border-pink-500">
       <p className="text-c-6 font-bold text-center py-c-5">Order Summary</p>
-      <div className="flex items-center justify-center gap-c-5 border-y-2 py-c-5">
-        <Input
-          className="w-[60%]! rounded-full h-fit text-c-5!"
-          placeholder="Apply Coupon Code"
-        />
-        <Button className="py-c-1! px-c-4!">Apply</Button>
-      </div>
       <div className="p-c-8">
         <div className="border-b-2">
           <p className="text-c-5 font-semibold mb-c-5">Product Details :</p>

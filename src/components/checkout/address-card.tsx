@@ -3,19 +3,19 @@ import { ComponentProps } from "react";
 
 interface AddressCardProps extends ComponentProps<"div"> {
   id: string;
-  recipient: string;
+  recipientName: string;
   isPrimary: boolean;
   province: string;
   city: string;
   subdistrict: string;
   village: string;
-  postalCode: number;
+  postalCode: string;
   address: string;
 }
 
 export default function AddressCard({
   id,
-  recipient,
+  recipientName,
   isPrimary,
   province,
   city,
@@ -33,7 +33,7 @@ export default function AddressCard({
     >
       <div className="flex items-center gap-c-2">
         <MapPin className="size-c-5 text-primary" />
-        <span className="text-c-4-5 font-bold">{recipient}</span>
+        <span className="text-c-4-5 font-bold">{recipientName}</span>
         {isPrimary && (
           <span className="text-c-3 font-semibold text-green-700 bg-green-100 px-c-2 py-c-0-5 rounded-c-2">
             Primary

@@ -1,18 +1,16 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { motion } from "motion/react";
 import { hoverEffect, tapEffect } from "@/utils/motion-effects";
 import { Moon, Sun } from "lucide-react";
 
+const subscribe = () => () => {};
+
 export function ThemeToggle({ size = "size-c-5" }: { size?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
 
   if (!mounted) return null;
 

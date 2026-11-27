@@ -1,3 +1,7 @@
+import {useAuth} from "@/providers/auth-provider";
+import {useRouter} from "next/navigation";
+import { customerFeaturesEnabled } from "@/utils/api-config";
+import { catalogImage } from "@/utils/catalog-image";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "./ui/button";
@@ -40,15 +44,16 @@ export default function CardProduct({
   discountType,
   discountValue,
 }: CardProductProps) {
+  const {user,loading}=useAuth();const router=useRouter();
   const queryClient = useQueryClient();
 
   const addToCartMutation = useMutation({
     mutationFn: (req: AddToCartDto) => cartApi.addToCart(req),
 
     onMutate: async (req) => {
-      await queryClient.cancelQueries({ queryKey: ["cart"] });
+      await queryClient.cancelQueries({ queryKey: ["carts"] });
 
-      const previousCart = queryClient.getQueryData<CartItemRes[]>(["cart"]);
+      const previousCart = queryClient.getQueryData<CartItemRes[]>(["carts"]);
 
       queryClient.setQueryData<CartItemRes[]>(["carts"], (old = []) => {
         const updated = [...old];
@@ -79,17 +84,19 @@ export default function CardProduct({
     },
 
     onError: (_err, _req, context) => {
-      queryClient.setQueryData(["cart"], context?.previousCart);
+      queryClient.setQueryData(["carts"], context?.previousCart);
     },
 
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["cart"] });
+      queryClient.invalidateQueries({ queryKey: ["carts"] });
     },
   });
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
+    if (!customerFeaturesEnabled||loading) return;
+    if(!user||user.mustChangePassword){router.push(user?"/account":"/login");return;}
 
     const productImg = e.currentTarget
       .closest(".product-card")
@@ -134,7 +141,7 @@ export default function CardProduct({
 
       <div className="grid place-items-center bg-[#F7F2F7] dark:bg-[#2A202A] rounded-c-5 p-c-5">
         <Image
-          src={imageUrl || ""}
+          src={catalogImage(imageUrl)}
           alt="Product"
           width={1000}
           height={1000}
@@ -168,14 +175,15 @@ export default function CardProduct({
             {rupiahFormatter.format(discountPrice ? discountPrice : price)}
           </p>
         </div>
-        <Button
+        {addToCartMutation.isError&&<p className="text-sm text-red-500">Unable to add item.</p>}
+        {customerFeaturesEnabled && (<Button
           variant={"secondary"}
           size={"icon"}
           onClick={handleAddToCart}
           disabled={addToCartMutation.isPending}
         >
           <ShoppingCart className="size-c-6" />
-        </Button>
+        </Button>)}
       </div>
     </Link>
   );

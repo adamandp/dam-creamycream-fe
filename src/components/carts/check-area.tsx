@@ -28,8 +28,9 @@ export default function CheckArea() {
       qty: item.qty,
       imageUrl: item.imageUrl,
       name: item.name,
-      origPrice: item.origPrice,
+      price: item.price,
       discountPrice: item.discountPrice,
+      discountId: item.discountId,
     })) ?? [];
 
   const isAllChecked =

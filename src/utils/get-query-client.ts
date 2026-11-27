@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import {
   QueryClient,
   defaultShouldDehydrateQuery,
@@ -8,6 +9,7 @@ function makeQueryClient() {
     defaultOptions: {
       queries: {
         staleTime: 60 * 1000,
+        retry: (count, error) => typeof window !== "undefined" && count < 1 && !(isAxiosError(error) && error.response && error.response.status < 500),
       },
       dehydrate: {
         // include pending queries in dehydration

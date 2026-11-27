@@ -2,6 +2,7 @@
 
 import Carousel from "../carousel/carousel";
 import Image from "next/image";
+import CatalogState from "@/components/catalog-state";
 import { useQuery } from "@tanstack/react-query";
 import CardProduct from "../product-card";
 import CardProductSkeleton from "../product-card-skeleton";
@@ -9,7 +10,7 @@ import { getRecomendations } from "@/services/recomendations-api";
 import { ProductRecomendationRes } from "@/types/recomendations-interface";
 
 export default function Classic() {
-  const { data: favorites, isLoading } = useQuery<ProductRecomendationRes[]>({
+  const { data: favorites, isLoading, isError, refetch } = useQuery<ProductRecomendationRes[]>({
     queryKey: ["classic-recommendations"],
     queryFn: getRecomendations.classic,
   });
@@ -29,7 +30,11 @@ export default function Classic() {
       </header>
 
       <div className="grid place-items-center relative z-10 w-full">
-        {isLoading ? (
+        {isError ? (
+          <CatalogState message="Unable to load this section." retry={() => void refetch()} />
+        ) : !isLoading && !favorites?.length ? (
+          <CatalogState message="Nothing to display yet." />
+        ) : isLoading ? (
           <Carousel
             options={{ loop: true }}
             size={260}
