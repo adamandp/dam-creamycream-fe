@@ -21,6 +21,18 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   env: { NEXT_PUBLIC_API_MOCKING: apiMocking },
   serverExternalPackages: ["msw"],
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/accounts-service/api/:path*", destination: "https://creamycream-as.vercel.app/:path*" },
+        { source: "/accounts-service/dashboard/:path*", destination: "https://creamycream-as-dashboard.vercel.app/accounts-service/dashboard/:path*" },
+        { source: "/core-service/api/:path*", destination: "https://creamycream-cs.vercel.app/:path*" },
+        { source: "/payment-service/api/:path*", destination: "https://creamycream-ps.vercel.app/:path*" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },
