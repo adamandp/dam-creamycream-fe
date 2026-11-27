@@ -232,7 +232,7 @@ Set `NEXT_PUBLIC_CUSTOMER_FEATURES=disabled`, `API_MOCKING=disabled`, and `NEXT_
 
 ### Release verification
 
-Use Node.js 24 LTS and npm. The production build requires an explicit HTTPS API URL (loopback HTTP is allowed only for local testing). Production always disables MSW, including when an old deployment sets API_MOCKING=enabled. Customer mode requires a valid Accounts Service URL. Do not put credentials or private keys in any NEXT_PUBLIC variable.
+Use Node.js 24 LTS and npm. The production build requires an explicit HTTPS API URL or the same-origin /core-service path plus an absolute CORE_SERVICE_URL (loopback HTTP is allowed only for local testing). Production always disables MSW, including when an old deployment sets API_MOCKING=enabled. Customer mode requires a valid Accounts Service URL. Do not put credentials or private keys in any NEXT_PUBLIC variable.
 
 - `npm ci`
 - `npm run lint`
@@ -241,7 +241,7 @@ Use Node.js 24 LTS and npm. The production build requires an explicit HTTPS API 
 - `npm run test:smoke` — builds the production storefront against an isolated HTTP fixture, starts the standalone output, and checks public content, missing products, disabled routes, and headers. No production credentials required.
 - Configure the real remastered backend and database, then run the build with the real API URL. Verify a known product, search results, review reads and browser CORS against that backend before release.
 
-For Vercel, use the Next.js framework preset and npm install command `npm ci`. The checked-in `.env.production` contains only public service origins and feature flags for this storefront; deployment environment variables can override them. Production MSW remains disabled regardless of overrides. Keep credentials out of committed environment files.
+For Vercel, use the Next.js framework preset and npm install command `npm ci`. Local .env files are ignored; configure production environment variables in Vercel before deploying. Production MSW remains disabled regardless of overrides. Keep credentials out of committed environment files.
 
 ## Real commerce integration
 
@@ -252,13 +252,14 @@ Commerce requests go to the remastered Nest API with a Bearer access JWT.
 Payment Service and RajaOngkir are called only by the commerce backend.
 
 Required configuration:
-- `NEXT_PUBLIC_API_URL`: absolute URL of the **remastered** commerce backend.
+- `NEXT_PUBLIC_API_URL`: /core-service for same-origin browser requests, or an absolute commerce backend URL.
+- `CORE_SERVICE_URL`: absolute commerce backend URL, required for server rendering and rewrites when using a relative API path.
 - `ACCOUNTS_API_URL`: server-side Accounts Service URL.
 - `NEXT_PUBLIC_CUSTOMER_FEATURES=enabled`
 - `API_MOCKING=disabled`
 
 Configure the storefront origin in the commerce backend CORS allowlist.
-For Docker, pass both API URLs as build args and the Accounts URL at runtime.
+For Docker, pass the configured API URLs as build args and CORE_SERVICE_URL (if using a relative API path) and ACCOUNTS_API_URL at runtime.
 An old production commerce API is not compatible with this branch.
 Set shipping origin, valid destination IDs, and product weights on the backend.
 Card payments are not shown until a separate PCI-safe card tokenization UI exists.

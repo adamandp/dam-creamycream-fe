@@ -39,7 +39,7 @@ const apiPort = await listen(fixture);
 const probe = createServer();
 const port = await listen(probe);
 await new Promise(resolve => probe.close(resolve));
-const env = { ...process.env, NEXT_PUBLIC_API_URL: "http://127.0.0.1:" + apiPort, API_MOCKING: "enabled", NEXT_PUBLIC_CUSTOMER_FEATURES: "disabled", VERCEL: "", HOSTNAME: "127.0.0.1", PORT: String(port), NEXT_TELEMETRY_DISABLED: "1" };
+const env = { ...process.env, NEXT_PUBLIC_API_URL: "/core-service", CORE_SERVICE_URL: "http://127.0.0.1:" + apiPort, API_MOCKING: "enabled", NEXT_PUBLIC_CUSTOMER_FEATURES: "disabled", VERCEL: "", HOSTNAME: "127.0.0.1", PORT: String(port), NEXT_TELEMETRY_DISABLED: "1" };
 let server;
 try {
   const build = spawn("npm", ["run", "build"], { env, stdio: "inherit" });
@@ -54,6 +54,10 @@ try {
     try { await fetch(base); ready = true; break; } catch { await sleep(200); }
   }
   assert.ok(ready, "standalone server never started");
+  const proxy = await fetch(base + "/core-service/products/catalog");
+  assert.equal(proxy.status, 200);
+  assert.match(await proxy.text(), /Smoke Test Vanilla/);
+  console.log("PASS same-origin core-service rewrite");
   for (const route of ["/", "/shop", "/offers", "/products/" + id]) {
     const response = await fetch(base + route);
     assert.equal(response.status, 200, route);
