@@ -5,7 +5,7 @@ const apiMocking = productionBuild ? "disabled" : (process.env.API_MOCKING ?? "d
 const customerFeatures = process.env.NEXT_PUBLIC_CUSTOMER_FEATURES ?? "disabled";
 
 const coreServiceUrl = (process.env.CORE_SERVICE_URL || "https://dam-creamycream-cs.vercel.app").replace(/\/$/, "");
-const accountsServiceUrl = (process.env.ACCOUNTS_API_URL || "https://dam-creamycream-as.vercel.app").replace(/\/$/, "");
+const accountsServiceUrl = "https://dam-creamycream-as.vercel.app";
 const paymentServiceUrl = "https://dam-creamycream-ps.vercel.app";
 const accountsDashboardUrl = "https://dam-creamycream-as-dashbaord.vercel.app";
 
@@ -21,11 +21,11 @@ function validateApiUrl(raw: string, name: string) {
 if (productionBuild) {
   if (customerFeatures === "enabled") {
     if (!process.env.ACCOUNTS_API_URL) throw new Error("ACCOUNTS_API_URL is required for customer authentication.");
-    validateApiUrl(accountsServiceUrl, "ACCOUNTS_API_URL");
+    validateApiUrl(process.env.ACCOUNTS_API_URL, "ACCOUNTS_API_URL");
   }
   const raw = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
   if (!raw) throw new Error("NEXT_PUBLIC_API_URL is required in production.");
-  if (raw === "/core-service" || raw === "/core-service/api") {
+  if (raw === "/core-service") {
     if (!process.env.CORE_SERVICE_URL) throw new Error("CORE_SERVICE_URL is required for server-side commerce requests.");
     validateApiUrl(coreServiceUrl, "CORE_SERVICE_URL");
   } else {
@@ -41,12 +41,9 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
-        { source: "/accounts-service/dashboard/:path*", destination: accountsDashboardUrl + "/accounts-service/dashboard/:path*" },
-        { source: "/accounts-service/api/:path*", destination: accountsServiceUrl + "/:path*" },
+        { source: "/accounts-dashboard/:path*", destination: accountsDashboardUrl + "/accounts-dashboard/:path*" },
         { source: "/accounts-service/:path*", destination: accountsServiceUrl + "/:path*" },
-        { source: "/core-service/api/:path*", destination: coreServiceUrl + "/:path*" },
         { source: "/core-service/:path*", destination: coreServiceUrl + "/:path*" },
-        { source: "/payment-service/api/:path*", destination: paymentServiceUrl + "/:path*" },
         { source: "/payment-service/:path*", destination: paymentServiceUrl + "/:path*" },
       ],
       afterFiles: [],

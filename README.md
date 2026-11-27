@@ -272,3 +272,16 @@ is created by the build or smoke tests.
 
 Run `npm run lint -- --quiet`, `npm run typecheck`, `npm run test:smoke`,
 before deployment.
+
+### Production routing
+
+The storefront owns https://dam-creamycream.vercel.app. Next.js rewrites
+/core-service/*, /accounts-service/*, and /payment-service/* to the
+corresponding backend roots. /accounts-dashboard/* preserves the dashboard
+base path on the Accounts Dashboard deployment. No /api segment is added.
+
+Configure Accounts Dashboard with NEXT_PUBLIC_BASE_PATH=/accounts-dashboard,
+NEXT_PUBLIC_USE_API_PROXY=false, and
+NEXT_PUBLIC_API_URL=https://dam-creamycream.vercel.app/accounts-service.
+The storefront Accounts API rewrite uses the direct upstream, not
+ACCOUNTS_API_URL, which can be the public reverse-proxy URL.
