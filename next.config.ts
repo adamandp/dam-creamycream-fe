@@ -6,7 +6,7 @@ const apiMocking = productionBuild ? "disabled" : (process.env.NEXT_PUBLIC_API_M
 const coreServiceUrl = (process.env.CORE_SERVICE_URL || "http://localhost:3001").replace(/\/$/, "");
 const accountsServiceUrl = "https://dam-creamycream-as.vercel.app";
 const paymentServiceUrl = "https://dam-creamycream-ps.vercel.app";
-const accountsDashboardUrl = "https://dam-creamycream-as-dashbaord.vercel.app";
+const accountsDashboardUrl = "https://dam-creamycream-ac-dashboard.vercel.app";
 
 function validateApiUrl(raw: string, name: string) {
   const api = new URL(raw);
