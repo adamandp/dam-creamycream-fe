@@ -232,7 +232,7 @@ Set `NEXT_PUBLIC_CUSTOMER_FEATURES=disabled`, `API_MOCKING=disabled`, and `NEXT_
 
 ### Release verification
 
-Use Node.js 24 LTS and npm. The production build requires an explicit HTTPS API URL (loopback HTTP is allowed only for local testing). Production rejects MSW and customer features. Do not put credentials or private keys in any NEXT_PUBLIC variable.
+Use Node.js 24 LTS and npm. The production build requires an explicit HTTPS API URL (loopback HTTP is allowed only for local testing). Production always disables MSW, including when an old deployment sets API_MOCKING=enabled. Customer mode requires a valid Accounts Service URL. Do not put credentials or private keys in any NEXT_PUBLIC variable.
 
 - `npm ci`
 - `npm run lint`
@@ -241,7 +241,7 @@ Use Node.js 24 LTS and npm. The production build requires an explicit HTTPS API 
 - `npm run test:smoke` — builds the production storefront against an isolated HTTP fixture, starts the standalone output, and checks public content, missing products, disabled routes, and headers. No production credentials required.
 - Configure the real remastered backend and database, then run the build with the real API URL. Verify a known product, search results, review reads and browser CORS against that backend before release.
 
-For Vercel, use the Next.js framework preset, npm install command `npm ci`, and set `NEXT_PUBLIC_API_URL`, `API_MOCKING=disabled`, and `NEXT_PUBLIC_CUSTOMER_FEATURES=disabled` in the deployment environment. The NestJS backend requires a continuously running Node process and is not configured for Vercel serverless. No SEO configuration is included in this adjustment.
+For Vercel, use the Next.js framework preset and npm install command `npm ci`. The checked-in `.env.production` contains only public service origins and feature flags for this storefront; deployment environment variables can override them. Production MSW remains disabled regardless of overrides. Keep credentials out of committed environment files.
 
 ## Real commerce integration
 

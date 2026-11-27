@@ -1,13 +1,10 @@
 import type { NextConfig } from "next";
 
 const productionBuild = process.env.NODE_ENV === "production";
-const apiMocking = process.env.API_MOCKING ?? "disabled";
+const apiMocking = productionBuild ? "disabled" : (process.env.API_MOCKING ?? "disabled");
 const customerFeatures = process.env.NEXT_PUBLIC_CUSTOMER_FEATURES ?? "disabled";
 
 if (productionBuild) {
-  if (apiMocking !== "disabled") {
-    throw new Error("Mocking is not supported in production.");
-  }
   if (customerFeatures === "enabled" && !process.env.ACCOUNTS_API_URL) throw new Error("ACCOUNTS_API_URL is required for customer authentication.");
   const raw = process.env.NEXT_PUBLIC_API_URL;
   if (!raw) throw new Error("NEXT_PUBLIC_API_URL is required in production.");

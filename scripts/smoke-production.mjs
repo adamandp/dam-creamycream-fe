@@ -39,7 +39,7 @@ const apiPort = await listen(fixture);
 const probe = createServer();
 const port = await listen(probe);
 await new Promise(resolve => probe.close(resolve));
-const env = { ...process.env, NEXT_PUBLIC_API_URL: "http://127.0.0.1:" + apiPort, API_MOCKING: "disabled", NEXT_PUBLIC_CUSTOMER_FEATURES: "disabled", VERCEL: "", HOSTNAME: "127.0.0.1", PORT: String(port), NEXT_TELEMETRY_DISABLED: "1" };
+const env = { ...process.env, NEXT_PUBLIC_API_URL: "http://127.0.0.1:" + apiPort, API_MOCKING: "enabled", NEXT_PUBLIC_CUSTOMER_FEATURES: "disabled", VERCEL: "", HOSTNAME: "127.0.0.1", PORT: String(port), NEXT_TELEMETRY_DISABLED: "1" };
 let server;
 try {
   const build = spawn("npm", ["run", "build"], { env, stdio: "inherit" });
