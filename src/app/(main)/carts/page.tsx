@@ -1,5 +1,3 @@
-import { notFound } from "next/navigation";
-import { customerFeaturesEnabled } from "@/utils/api-config";
 import { RequireCustomer } from "@/providers/auth-provider";
 import CartHeader from "@/components/carts/cart-header";
 import CartItemArea from "@/components/carts/cart-item-area";
@@ -10,7 +8,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 export default async function Carts() {
-  if (!customerFeaturesEnabled) notFound();
+
   return (
     <RequireCustomer><div className="content-container lg:mt-c-10 w-full">
       <CartHeader />

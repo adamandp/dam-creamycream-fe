@@ -1,10 +1,9 @@
 import type { NextConfig } from "next";
 
 const productionBuild = process.env.NODE_ENV === "production";
-const apiMocking = productionBuild ? "disabled" : (process.env.API_MOCKING ?? "disabled");
-const customerFeatures = process.env.NEXT_PUBLIC_CUSTOMER_FEATURES ?? "disabled";
+const apiMocking = productionBuild ? "disabled" : (process.env.NEXT_PUBLIC_API_MOCKING ?? "disabled");
 
-const coreServiceUrl = (process.env.CORE_SERVICE_URL || "https://dam-creamycream-cs.vercel.app").replace(/\/$/, "");
+const coreServiceUrl = (process.env.CORE_SERVICE_URL || "http://localhost:3001").replace(/\/$/, "");
 const accountsServiceUrl = "https://dam-creamycream-as.vercel.app";
 const paymentServiceUrl = "https://dam-creamycream-ps.vercel.app";
 const accountsDashboardUrl = "https://dam-creamycream-as-dashbaord.vercel.app";
@@ -19,18 +18,10 @@ function validateApiUrl(raw: string, name: string) {
 }
 
 if (productionBuild) {
-  if (customerFeatures === "enabled") {
-    if (!process.env.ACCOUNTS_API_URL) throw new Error("ACCOUNTS_API_URL is required for customer authentication.");
-    validateApiUrl(process.env.ACCOUNTS_API_URL, "ACCOUNTS_API_URL");
-  }
-  const raw = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
-  if (!raw) throw new Error("NEXT_PUBLIC_API_URL is required in production.");
-  if (raw === "/core-service") {
-    if (!process.env.CORE_SERVICE_URL) throw new Error("CORE_SERVICE_URL is required for server-side commerce requests.");
-    validateApiUrl(coreServiceUrl, "CORE_SERVICE_URL");
-  } else {
-    validateApiUrl(raw, "NEXT_PUBLIC_API_URL");
-  }
+  if (!process.env.CORE_SERVICE_URL) throw new Error("CORE_SERVICE_URL is required.");
+  if (!process.env.ACCOUNTS_API_URL) throw new Error("ACCOUNTS_API_URL is required.");
+  validateApiUrl(coreServiceUrl, "CORE_SERVICE_URL");
+  validateApiUrl(process.env.ACCOUNTS_API_URL, "ACCOUNTS_API_URL");
 }
 
 const nextConfig: NextConfig = {

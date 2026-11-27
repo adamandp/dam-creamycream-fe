@@ -1,6 +1,6 @@
 import axios from "axios";
 import {accessToken,refreshAccess} from "@/services/accounts-api";
-import { apiBaseUrl, customerFeaturesEnabled, isMocking, mockAccessToken } from "./api-config";
+import { apiBaseUrl, isMocking, mockAccessToken } from "./api-config";
 
 const axiosInstance = axios.create({
   baseURL: apiBaseUrl,
@@ -11,11 +11,8 @@ const axiosInstance = axios.create({
 });
 
 axiosInstance.interceptors.request.use((config) => {
-  if (!customerFeaturesEnabled && (config.method ?? "get").toLowerCase() !== "get") {
-    throw new Error("Customer actions are disabled in public catalog mode.");
-  }
-  if (customerFeaturesEnabled && typeof window !== "undefined" && accessToken()) config.headers.Authorization = "Bearer "+accessToken();
-  if (customerFeaturesEnabled && isMocking) {
+  if (typeof window !== "undefined" && accessToken()) config.headers.Authorization = "Bearer "+accessToken();
+  if (isMocking) {
     config.headers.Authorization = `Bearer ${mockAccessToken}`;
   }
   return config;
@@ -23,7 +20,7 @@ axiosInstance.interceptors.request.use((config) => {
 
 axiosInstance.interceptors.response.use(r=>r,async error=>{
   const config=error.config;
-  if(error.response?.status!==401||!config||config._retried||!customerFeaturesEnabled||isMocking||typeof window==="undefined"||!config.headers?.Authorization)throw error;
+  if(error.response?.status!==401||!config||config._retried||isMocking||typeof window==="undefined"||!config.headers?.Authorization)throw error;
   config._retried=true;
   const next=accessToken() && config.headers.Authorization!=="Bearer "+accessToken()?accessToken():await refreshAccess();
   config.headers.Authorization="Bearer "+next;

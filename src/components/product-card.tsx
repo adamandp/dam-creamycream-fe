@@ -1,6 +1,5 @@
 import {useAuth} from "@/providers/auth-provider";
 import {useRouter} from "next/navigation";
-import { customerFeaturesEnabled } from "@/utils/api-config";
 import { catalogImage } from "@/utils/catalog-image";
 import Image from "next/image";
 import Link from "next/link";
@@ -95,7 +94,7 @@ export default function CardProduct({
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
-    if (!customerFeaturesEnabled||loading) return;
+    if (loading) return;
     if(!user||user.mustChangePassword){router.push(user?"/account":"/login");return;}
 
     const productImg = e.currentTarget
@@ -176,14 +175,14 @@ export default function CardProduct({
           </p>
         </div>
         {addToCartMutation.isError&&<p className="text-sm text-red-500">Unable to add item.</p>}
-        {customerFeaturesEnabled && (<Button
+        <Button
           variant={"secondary"}
           size={"icon"}
           onClick={handleAddToCart}
           disabled={addToCartMutation.isPending}
         >
           <ShoppingCart className="size-c-6" />
-        </Button>)}
+        </Button>
       </div>
     </Link>
   );

@@ -2,7 +2,6 @@
 
 import {useAuth} from "@/providers/auth-provider";
 import {useRouter} from "next/navigation";
-import { customerFeaturesEnabled } from "@/utils/api-config";
 import CatalogState from "@/components/catalog-state";
 import Link from "next/link";
 import { catalogImage } from "@/utils/catalog-image";
@@ -36,7 +35,7 @@ export default function ProductDescriptionSection({ slug }: { slug: string }) {
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!customerFeaturesEnabled||loading) return;
+    if (loading) return;
     if (!user||user.mustChangePassword){router.push(user?"/account":"/login");return;}
 
     const productImg = e.currentTarget
@@ -107,7 +106,7 @@ export default function ProductDescriptionSection({ slug }: { slug: string }) {
         </div>
         <p className="text-c-5 text-muted-foreground">{data?.description}</p>
         {cartError && <p className="text-red-500">Could not add item to cart.</p>}
-        {customerFeaturesEnabled && (<div className="flex items-center gap-c-4 ">
+        <div className="flex items-center gap-c-4 ">
           <div className="flex items-center gap-c-3">
             {/* 2. PERBAIKAN DI SINI: Tambah e.preventDefault() & stopPropagation() */}
             <Button
@@ -138,7 +137,7 @@ export default function ProductDescriptionSection({ slug }: { slug: string }) {
           <Button onClick={handleAddToCart} disabled={isPending}>
             Add to cart <ArrowRight className="size-c-6" />
           </Button>
-        </div>)}
+        </div>
       </div>
     </Link>
   );

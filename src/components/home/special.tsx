@@ -1,7 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Button } from "../ui/button";
 import Link from "next/link";
-import { customerFeaturesEnabled } from "@/utils/api-config";
 import Image from "next/image";
 
 export default function Special() {
@@ -15,7 +14,7 @@ export default function Special() {
           <h2 className="text-c-7-5">Buy One Sundae, Get One 50% Off!</h2>
           <div className="flex flex-col gap-c-3 items-center lg:flex-row">
             <Button asChild><Link href="/offers">View Offers <ArrowRight /></Link></Button>
-            {customerFeaturesEnabled && <h3>Use code: SUMMER50 at checkout.</h3>}
+            <h3>Use code: SUMMER50 at checkout.</h3>
           </div>
           <Image
             src={`/mask/doted-white.png`}

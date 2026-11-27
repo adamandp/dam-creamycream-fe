@@ -12,7 +12,6 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { SearchBar } from "./search-bar";
 import { hoverEffect, tapEffect } from "@/utils/motion-effects";
-import { customerFeaturesEnabled } from "@/utils/api-config";
 import {useAuth} from "@/providers/auth-provider";
 import {UserIcon} from "lucide-react";
 import CartButton from "./cart-button";
@@ -110,12 +109,12 @@ export default function Navbar() {
                   />
                 </motion.div>
               )}
-              {customerFeaturesEnabled && user && !user.mustChangePassword && (<>
+              {user && !user.mustChangePassword && (<>
                 <Link href="/carts" id="cart-button-desktop"><CartButton /></Link>
                 <NotificationButton />
               </>)}
             </AnimatePresence>
-            {customerFeaturesEnabled && !loading && <Link href={user?"/account":"/login"} aria-label={user?"Account":"Sign in"}><UserIcon className="size-c-5"/></Link>}
+            {!loading && <Link href={user?"/account":"/login"} aria-label={user?"Account":"Sign in"}><UserIcon className="size-c-5"/></Link>}
             <ThemeToggle />
           </ul>
           {/* <Link href={"/profile"}>
@@ -154,7 +153,7 @@ export default function Navbar() {
               </Link>
             );
           })}
-          {customerFeaturesEnabled && user && !user.mustChangePassword && (<>
+          {user && !user.mustChangePassword && (<>
             <Link href="/carts" id="cart-button-mobile"><CartButton /></Link>
             <NotificationButton size="size-c-7 md:size-c-9" />
           </>)}
@@ -167,11 +166,11 @@ export default function Navbar() {
               <UserIcon className="size-c-7 md:size-c-9 hover:text-pink-500 active:text-pink-600 transition-transform transform" />
             </motion.div>
           </Link> */}
-          {customerFeaturesEnabled && !loading && <Link href={user?"/account":"/login"} aria-label={user?"Account":"Sign in"}><UserIcon className="size-c-7"/></Link>}
+          {!loading && <Link href={user?"/account":"/login"} aria-label={user?"Account":"Sign in"}><UserIcon className="size-c-7"/></Link>}
           <ThemeToggle size="size-c-7 md:size-c-9 lg:size-c-5 cursor-pointer hover:text-pink-500 active:text-pink-600" />
         </div>
         {/* <div className="bg-card p-c-5 rounded-full shadow-2xl hidden sm:grid place-items-center   left-full">
-          {customerFeaturesEnabled && !loading && <Link href={user?"/account":"/login"} aria-label={user?"Account":"Sign in"}><UserIcon className="size-c-7"/></Link>}
+          {!loading && <Link href={user?"/account":"/login"} aria-label={user?"Account":"Sign in"}><UserIcon className="size-c-7"/></Link>}
           <ThemeToggle size="size-c-5 md:size-c-9" />
         </div> */}
       </div>

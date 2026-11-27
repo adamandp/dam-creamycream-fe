@@ -19,6 +19,7 @@ const fixture = createServer((req, res) => {
     res.writeHead(status, { "Content-Type": "application/json" });
     res.end(JSON.stringify(status === 200 ? { data } : { statusCode: status, message: "Not Found" }));
   };
+  if (url.pathname === "/sessions/refresh" && req.method === "POST") return send(401);
   if (req.method !== "GET" || req.headers.authorization) return send(403);
   if (url.pathname === "/products/catalog") {
     if (url.searchParams.get("q") === "missing") return send(404);
@@ -39,7 +40,7 @@ const apiPort = await listen(fixture);
 const probe = createServer();
 const port = await listen(probe);
 await new Promise(resolve => probe.close(resolve));
-const env = { ...process.env, NEXT_PUBLIC_API_URL: "/core-service", CORE_SERVICE_URL: "http://127.0.0.1:" + apiPort, API_MOCKING: "enabled", NEXT_PUBLIC_CUSTOMER_FEATURES: "disabled", VERCEL: "", HOSTNAME: "127.0.0.1", PORT: String(port), NEXT_TELEMETRY_DISABLED: "1" };
+const env = { ...process.env, CORE_SERVICE_URL: "http://127.0.0.1:" + apiPort, ACCOUNTS_API_URL: "http://127.0.0.1:" + apiPort, NEXT_PUBLIC_API_MOCKING: "enabled", VERCEL: "", HOSTNAME: "127.0.0.1", PORT: String(port), NEXT_TELEMETRY_DISABLED: "1" };
 let server;
 try {
   const build = spawn("npm", ["run", "build"], { env, stdio: "inherit" });
@@ -66,14 +67,25 @@ try {
     assert.match(await response.text(), /Smoke Test Vanilla/, route);
     console.log("PASS", route);
   }
-  for (const route of ["/carts", "/checkout", "/checkout/thankyou", "/notifications", "/products/not-a-uuid", "/products/805b9f81-bf7d-410f-9dc5-199c82466501"]) {
+  for (const route of ["/login", "/carts", "/checkout", "/notifications", "/account", "/orders"]) {
+    assert.equal((await fetch(base + route)).status, 200, route);
+    console.log("PASS customer route", route);
+  }
+  const redirect = await fetch(base + "/checkout/thankyou", { redirect: "manual" });
+  assert.equal(redirect.status, 307);
+  assert.equal(redirect.headers.get("location"), "/orders");
+  const refresh = await fetch(base + "/api/store-auth/sessions/refresh", { method: "POST", headers: { "X-Store-CSRF": "1" } });
+  assert.equal(refresh.status, 401, "anonymous refresh must remain unauthorized");
+  const csrf = await fetch(base + "/api/store-auth/sessions/refresh", { method: "POST" });
+  assert.equal(csrf.status, 403, "CSRF guard");
+  for (const route of ["/products/not-a-uuid", "/products/805b9f81-bf7d-410f-9dc5-199c82466501"]) {
     assert.equal((await fetch(base + route)).status, 404, route);
     console.log("PASS blocked/missing", route);
   }
   const empty = await fetch(base + "/shop?q=missing");
   assert.equal(empty.status, 200);
   assert.match(await empty.text(), /No products found/);
-  assert.ok(requests.every(r => r.method === "GET" && !r.authorization && !r.path.startsWith("/auth") && !r.path.startsWith("/carts")));
+  assert.ok(requests.every(r => !r.authorization && ((r.method === "GET" && !r.path.startsWith("/auth") && !r.path.startsWith("/carts")) || (r.method === "POST" && r.path === "/sessions/refresh"))));
   console.log("PASS empty catalog, anonymous read-only requests");
 } finally {
   if (server && server.exitCode === null) { server.kill("SIGTERM"); await once(server, "exit"); }

@@ -1,7 +1,6 @@
 "use client";
 
 import {useAuth} from "@/providers/auth-provider";
-import { customerFeaturesEnabled } from "@/utils/api-config";
 import CatalogState from "@/components/catalog-state";
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -71,7 +70,7 @@ export default function TabsProduct({ slug }: { slug: string }) {
   });
 
   const handleSubmitReview = () => {
-    if (!customerFeaturesEnabled || !user || user.mustChangePassword || rate === 0 || !comment.trim()) return;
+    if (!user || user.mustChangePassword || rate === 0 || !comment.trim()) return;
 
     mutation.mutate({
       productId: slug,
@@ -117,7 +116,7 @@ export default function TabsProduct({ slug }: { slug: string }) {
       </TabsContent>
 
       <TabsContent value="reviews" className="mt-c-6 space-y-c-8">
-        {customerFeaturesEnabled && user && !user.mustChangePassword && (<div className="p-c-6 rounded-c-5 border border-white/10 bg-white/5 backdrop-blur-sm">
+        {user && !user.mustChangePassword && (<div className="p-c-6 rounded-c-5 border border-white/10 bg-white/5 backdrop-blur-sm">
           <h3 className="text-c-6 font-semibold mb-c-4 text-white">
             Leave a Review
           </h3>

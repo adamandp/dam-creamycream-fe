@@ -5,7 +5,6 @@ import Banner from "@/components/home/banner";
 import Relive from "@/components/home/relive";
 import Categories from "@/components/home/categories";
 import Special from "@/components/home/special";
-import { customerFeaturesEnabled } from "@/utils/api-config";
 import Signup from "@/components/sign-up-section";
 import FollowUs from "@/components/home/follow-us";
 import { getRecomendations } from "@/services/recomendations-api";
@@ -31,7 +30,7 @@ export default async function Home() {
         <Classic />
         <Categories />
         <Special />
-        {customerFeaturesEnabled && <Signup />}
+        <Signup />
         <FollowUs />
       </main>
     </HydrationBoundary>
